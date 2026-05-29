@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Willey's World"
+version = "1.0.0"
+id = "artifacts/school-home-willey"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22205
+
+[services.development]
+run = "pnpm --filter @workspace/school-home-willey run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/school-home-willey", "run", "build" ]
+publicDir = "artifacts/school-home-willey/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22205"
+BASE_PATH = "/"

@@ -1,0 +1,1 @@
+- [Willey's World architecture](willeys-world-arch.md) — key decisions for the French children's educational app: auth, API exports, seeded data.

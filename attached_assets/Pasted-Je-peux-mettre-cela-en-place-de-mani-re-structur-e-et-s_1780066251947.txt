@@ -1,0 +1,398 @@
+Je peux mettre cela en place de manière structurée et sécurisée, mais je ne peux pas réellement tester, déployer, push/commit sur un dépôt GitHub ni configurer ton domaine en production sans accès à ton environnement (GitHub, DNS, hébergement, secrets API). Je peux toutefois te fournir la configuration exacte, le code et la checklist de validation.
+
+1. Super administrateur — architecture recommandée
+
+On évite un “admin unique codé en dur” non sécurisé. On crée un bootstrap automatique du Super Admin au premier lancement.
+
+Rôles exacts
+
+SUPER_ADMIN
+ADMIN
+CONTENT_MANAGER
+TEACHER_AI
+PARENT
+CHILD
+SUPPORT
+
+Pouvoirs du SUPER_ADMIN
+
+Contrôle absolu :
+
+utilisateurs
+
+parents
+
+enfants
+
+permissions
+
+contenu éducatif
+
+devoirs
+
+exercices
+
+agent IA Shivani
+
+langues
+
+audio
+
+analytics
+
+SEO
+
+paiements
+
+logs
+
+backups
+
+paramètres système
+
+accès API
+
+monitoring
+
+bannissement comptes
+
+notifications globales
+
+feature flags
+
+
+Accès par défaut (exemple sécurisé)
+
+Je recommande de ne jamais exposer les vrais secrets dans le code.
+
+Variables bootstrap :
+
+DEFAULT_SUPER_ADMIN_EMAIL=admin@willeyschool.ch
+DEFAULT_SUPER_ADMIN_USERNAME=dl_superadmin
+DEFAULT_SUPER_ADMIN_PASSWORD=<generated_secure_password>
+
+Au premier démarrage :
+
+if (!superAdminExists()) {
+  createSuperAdmin()
+}
+
+Ensuite mot de passe forcé à changer au premier login.
+
+
+---
+
+2. Agent IA intégré : “Shivani”
+
+Identité
+
+Nom : Shivani
+Rôle :
+
+professeur IA
+
+assistant éducatif
+
+planificateur pédagogique
+
+accompagnateur parental
+
+
+Capacités
+
+Pour l’enfant
+
+Shivani :
+
+explique les leçons
+
+lit les consignes audio
+
+encourage
+
+aide sans donner la réponse immédiatement
+
+adapte le niveau
+
+détecte difficultés
+
+
+Exemple :
+
+> “Bravo Willey. Essayons encore une fois ensemble.”
+
+
+
+
+---
+
+Pour le parent
+
+Shivani peut :
+
+programmer devoirs
+
+générer exercices
+
+recommander apprentissage
+
+détecter retards
+
+proposer routine
+
+
+Exemple :
+
+Willey struggles with counting above 20.
+Recommended:
+10 minutes/day for 5 days.
+
+
+---
+
+Fonctions système
+
+AI Lesson Planner
+AI Homework Generator
+AI Difficulty Adaptation
+AI Progress Analysis
+AI Parent Reports
+AI Voice Tutor
+AI Reading Companion
+
+Pages Shivani
+
+/assistant
+/assistant/chat
+/assistant/homework
+/assistant/recommendations
+/assistant/progress
+
+
+---
+
+3. SEO Europe avancé
+
+Pour :
+
+www.willeyschool.ch
+
+(on corrigera probablement le nom si tu voulais willeyschool.ch et non willeyshool.ch)
+
+SEO Structure
+
+Multi-language SEO
+
+/fr
+/en
+/de-ch
+
+Hreflang
+
+hreflang="fr-CH"
+hreflang="de-CH"
+hreflang="en"
+
+Rich snippets
+
+EducationalOrganization
+
+Course
+
+FAQ
+
+SoftwareApplication
+
+Breadcrumb
+
+
+Meta system
+
+Chaque page :
+
+title
+meta description
+og image
+twitter card
+canonical
+schema.org
+
+SEO Europe
+
+Pays ciblés :
+
+Suisse
+
+France
+
+Belgique
+
+Luxembourg
+
+Canada francophone
+
+UK
+
+
+Keywords structure
+
+homeschool
+education enfant
+apprentissage enfant
+maths enfant
+educational games
+learn through play
+
+Performance SEO
+
+Objectif :
+
+Lighthouse 95+
+CWV green
+
+
+---
+
+4. Tests qualité (obligatoires)
+
+Avant release :
+
+Functional testing
+
+auth
+
+multi-child
+
+audio
+
+lessons
+
+games
+
+offline
+
+Shivani
+
+rewards
+
+translations
+
+
+Responsive
+
+320
+375
+480
+768
+1024
+1440
+
+Browser
+
+Chrome
+
+Safari
+
+Firefox
+
+Edge
+
+
+Mobile
+
+Android low-end
+
+Android high-end
+
+Tablet
+
+
+Security
+
+JWT
+
+RBAC
+
+rate limiting
+
+XSS
+
+CSRF
+
+SQL injection
+
+
+Performance
+
+<2s loading
+
+
+---
+
+5. GitHub & déploiement
+
+Je peux préparer :
+
+repo structure
+commit strategy
+branching
+CI/CD
+
+Exemple :
+
+main
+develop
+staging
+feature/*
+
+Commits conventionnels :
+
+feat:
+fix:
+refactor:
+perf:
+seo:
+test:
+
+Pipeline :
+
+GitHub Actions
+→ tests
+→ build
+→ lint
+→ deploy
+
+
+---
+
+Ce qu’il faut verrouiller avant exécution
+
+1. Nom domaine exact :
+willeyschool.ch ou willeyshool.ch ?
+
+
+2. Langue suisse exacte :
+
+
+
+allemand suisse (de-CH)
+
+français suisse (fr-CH)
+
+italien suisse (it-CH) ?
+
+
+3. Voix de Shivani :
+
+
+
+femme douce enfant
+
+professeur professionnel
+
+voix jeune maman
+
+multivoix selon âge
+
+
+Une fois fixé, on peut produire le master prompt ultra-verrouillé “machine-proof” pour V0/Cursor/Bolt” afin qu’il génère le projet sans oublis de pages, responsive ni traductions.

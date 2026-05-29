@@ -3,20 +3,39 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: School Home 4 Willey API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: children
+    description: Child profiles
+  - name: subjects
+    description: Subjects and lessons
+  - name: lessons
+    description: Lessons
+  - name: exercises
+    description: Exercises
+  - name: progress
+    description: Learning progress
+  - name: games
+    description: Educational games
+  - name: rewards
+    description: Rewards and badges
+  - name: stories
+    description: Interactive stories
+  - name: dashboard
+    description: Dashboard summaries
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +43,1106 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/register:
+    post:
+      operationId: registerParent
+      tags: [auth]
+      summary: Register a parent account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParentRegisterInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Bad request
+
+  /auth/login:
+    post:
+      operationId: loginParent
+      tags: [auth]
+      summary: Login parent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParentLoginInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Unauthorized
+
+  /auth/logout:
+    post:
+      operationId: logoutParent
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getCurrentParent
+      tags: [auth]
+      summary: Get current authenticated parent
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Parent"
+        "401":
+          description: Unauthorized
+
+  # CHILDREN
+  /children:
+    get:
+      operationId: getChildren
+      tags: [children]
+      summary: Get all children for the current parent
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Child"
+
+    post:
+      operationId: createChild
+      tags: [children]
+      summary: Create a child profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChildInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Child"
+
+  /children/{childId}:
+    get:
+      operationId: getChild
+      tags: [children]
+      summary: Get a child profile
+      parameters:
+        - name: childId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Child"
+
+    patch:
+      operationId: updateChild
+      tags: [children]
+      summary: Update a child profile
+      parameters:
+        - name: childId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChildUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Child"
+
+    delete:
+      operationId: deleteChild
+      tags: [children]
+      summary: Delete a child profile
+      parameters:
+        - name: childId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: No content
+
+  # SUBJECTS
+  /subjects:
+    get:
+      operationId: getSubjects
+      tags: [subjects]
+      summary: Get all subjects
+      parameters:
+        - name: ageGroup
+          in: query
+          schema:
+            type: string
+            enum: [3-5, 6-8, 9-12]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subject"
+
+  /subjects/{subjectId}:
+    get:
+      operationId: getSubject
+      tags: [subjects]
+      summary: Get a subject with lessons
+      parameters:
+        - name: subjectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubjectDetail"
+
+  # LESSONS
+  /lessons:
+    get:
+      operationId: getLessons
+      tags: [lessons]
+      summary: Get lessons
+      parameters:
+        - name: subjectId
+          in: query
+          schema:
+            type: integer
+        - name: ageGroup
+          in: query
+          schema:
+            type: string
+        - name: childId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lesson"
+
+  /lessons/{lessonId}:
+    get:
+      operationId: getLesson
+      tags: [lessons]
+      summary: Get a lesson with exercises
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LessonDetail"
+
+  # EXERCISES
+  /exercises/{exerciseId}:
+    get:
+      operationId: getExercise
+      tags: [exercises]
+      summary: Get an exercise
+      parameters:
+        - name: exerciseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exercise"
+
+  /exercises/{exerciseId}/attempt:
+    post:
+      operationId: submitExerciseAttempt
+      tags: [exercises]
+      summary: Submit an exercise attempt
+      parameters:
+        - name: exerciseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExerciseAttemptInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExerciseAttemptResult"
+
+  # PROGRESS
+  /progress/{childId}:
+    get:
+      operationId: getChildProgress
+      tags: [progress]
+      summary: Get a child's overall progress
+      parameters:
+        - name: childId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChildProgress"
+
+  /progress/{childId}/weekly:
+    get:
+      operationId: getChildWeeklyProgress
+      tags: [progress]
+      summary: Get weekly progress breakdown
+      parameters:
+        - name: childId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyProgressEntry"
+
+  /progress/{childId}/subjects:
+    get:
+      operationId: getChildSubjectProgress
+      tags: [progress]
+      summary: Get progress per subject
+      parameters:
+        - name: childId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubjectProgress"
+
+  # GAMES
+  /games:
+    get:
+      operationId: getGames
+      tags: [games]
+      summary: Get all educational games
+      parameters:
+        - name: ageGroup
+          in: query
+          schema:
+            type: string
+        - name: subject
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Game"
+
+  /games/{gameId}:
+    get:
+      operationId: getGame
+      tags: [games]
+      summary: Get a game
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+
+  # REWARDS
+  /rewards/{childId}:
+    get:
+      operationId: getChildRewards
+      tags: [rewards]
+      summary: Get a child's rewards and badges
+      parameters:
+        - name: childId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewardsSummary"
+
+  /rewards/{childId}/badges:
+    get:
+      operationId: getChildBadges
+      tags: [rewards]
+      summary: Get earned badges
+      parameters:
+        - name: childId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Badge"
+
+  # STORIES
+  /stories:
+    get:
+      operationId: getStories
+      tags: [stories]
+      summary: Get all interactive stories
+      parameters:
+        - name: ageGroup
+          in: query
+          schema:
+            type: string
+        - name: language
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Story"
+
+  /stories/{storyId}:
+    get:
+      operationId: getStory
+      tags: [stories]
+      summary: Get a story
+      parameters:
+        - name: storyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Story"
+
+  # DASHBOARD (wow endpoints)
+  /dashboard/{childId}:
+    get:
+      operationId: getChildDashboard
+      tags: [dashboard]
+      summary: Get child dashboard summary
+      parameters:
+        - name: childId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChildDashboard"
+
+  /dashboard/parent/{parentId}:
+    get:
+      operationId: getParentDashboard
+      tags: [dashboard]
+      summary: Get parent dashboard with all children overview
+      parameters:
+        - name: parentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParentDashboard"
+
+  /missions/{childId}/daily:
+    get:
+      operationId: getDailyMissions
+      tags: [dashboard]
+      summary: Get daily missions for a child
+      parameters:
+        - name: childId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyMission"
+
+  /recommendations/{childId}:
+    get:
+      operationId: getRecommendations
+      tags: [dashboard]
+      summary: Get lesson recommendations for a child
+      parameters:
+        - name: childId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Recommendation"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    # AUTH
+    ParentRegisterInput:
+      type: object
+      required: [name, email, password, language]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        language:
+          type: string
+          enum: [fr, en, de-CH]
+        country:
+          type: string
+
+    ParentLoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, parent]
+      properties:
+        token:
+          type: string
+        parent:
+          $ref: "#/components/schemas/Parent"
+
+    Parent:
+      type: object
+      required: [id, name, email, language, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        language:
+          type: string
+        country:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    # CHILDREN
+    ChildInput:
+      type: object
+      required: [name, age, language, avatarType, learningLevel]
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+          minimum: 2
+          maximum: 12
+        language:
+          type: string
+          enum: [fr, en, de-CH]
+        avatarType:
+          type: string
+          enum: [boy, girl, animal, robot]
+        avatarColor:
+          type: string
+        learningLevel:
+          type: string
+          enum: [pre-reader, beginner, intermediate, advanced]
+        interests:
+          type: array
+          items:
+            type: string
+
+    ChildUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+        language:
+          type: string
+        avatarType:
+          type: string
+        avatarColor:
+          type: string
+        learningLevel:
+          type: string
+
+    Child:
+      type: object
+      required: [id, parentId, name, age, language, avatarType, learningLevel, xp, stars, streak, createdAt]
+      properties:
+        id:
+          type: integer
+        parentId:
+          type: integer
+        name:
+          type: string
+        age:
+          type: integer
+        language:
+          type: string
+        avatarType:
+          type: string
+        avatarColor:
+          type: ["string", "null"]
+        learningLevel:
+          type: string
+        xp:
+          type: integer
+        stars:
+          type: integer
+        streak:
+          type: integer
+        interests:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    # SUBJECTS
+    Subject:
+      type: object
+      required: [id, slug, nameKey, iconEmoji, color, ageGroups]
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        nameKey:
+          type: string
+        iconEmoji:
+          type: string
+        color:
+          type: string
+        ageGroups:
+          type: array
+          items:
+            type: string
+        lessonCount:
+          type: integer
+
+    SubjectDetail:
+      type: object
+      required: [id, slug, nameKey, iconEmoji, color, ageGroups, lessons]
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        nameKey:
+          type: string
+        iconEmoji:
+          type: string
+        color:
+          type: string
+        ageGroups:
+          type: array
+          items:
+            type: string
+        lessons:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lesson"
+
+    # LESSONS
+    Lesson:
+      type: object
+      required: [id, subjectId, titleKey, descriptionKey, ageGroup, difficulty, exerciseCount, estimatedMinutes]
+      properties:
+        id:
+          type: integer
+        subjectId:
+          type: integer
+        titleKey:
+          type: string
+        descriptionKey:
+          type: string
+        ageGroup:
+          type: string
+        difficulty:
+          type: integer
+          minimum: 1
+          maximum: 5
+        exerciseCount:
+          type: integer
+        estimatedMinutes:
+          type: integer
+        thumbnailEmoji:
+          type: string
+        audioInstructionKey:
+          type: ["string", "null"]
+
+    LessonDetail:
+      type: object
+      required: [id, subjectId, titleKey, descriptionKey, ageGroup, difficulty, exercises]
+      properties:
+        id:
+          type: integer
+        subjectId:
+          type: integer
+        titleKey:
+          type: string
+        descriptionKey:
+          type: string
+        ageGroup:
+          type: string
+        difficulty:
+          type: integer
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/Exercise"
+        thumbnailEmoji:
+          type: string
+        estimatedMinutes:
+          type: integer
+
+    # EXERCISES
+    Exercise:
+      type: object
+      required: [id, lessonId, type, instructionKey, difficulty, orderIndex]
+      properties:
+        id:
+          type: integer
+        lessonId:
+          type: integer
+        type:
+          type: string
+          enum: [multiple_choice, image_choice, drag_drop, count_objects, matching, sequence, listening, tracing]
+        instructionKey:
+          type: string
+        difficulty:
+          type: integer
+        orderIndex:
+          type: integer
+        content:
+          type: object
+          description: Exercise-specific content (choices, images, pairs, etc.)
+        correctAnswer:
+          type: string
+        hintKey:
+          type: ["string", "null"]
+
+    ExerciseAttemptInput:
+      type: object
+      required: [childId, answer]
+      properties:
+        childId:
+          type: integer
+        answer:
+          type: string
+        timeSpentSeconds:
+          type: integer
+
+    ExerciseAttemptResult:
+      type: object
+      required: [correct, xpEarned, starsEarned, feedbackKey]
+      properties:
+        correct:
+          type: boolean
+        xpEarned:
+          type: integer
+        starsEarned:
+          type: integer
+        feedbackKey:
+          type: string
+        badgeEarned:
+          type: ["string", "null"]
+
+    # PROGRESS
+    ChildProgress:
+      type: object
+      required: [childId, totalXp, totalStars, streak, lessonsCompleted, exercisesAttempted, accuracyPercent, totalMinutes]
+      properties:
+        childId:
+          type: integer
+        totalXp:
+          type: integer
+        totalStars:
+          type: integer
+        streak:
+          type: integer
+        lessonsCompleted:
+          type: integer
+        exercisesAttempted:
+          type: integer
+        accuracyPercent:
+          type: integer
+        totalMinutes:
+          type: integer
+        strongSubjects:
+          type: array
+          items:
+            type: string
+        weakSubjects:
+          type: array
+          items:
+            type: string
+
+    DailyProgressEntry:
+      type: object
+      required: [date, xpEarned, lessonsCompleted, minutesStudied]
+      properties:
+        date:
+          type: string
+        xpEarned:
+          type: integer
+        lessonsCompleted:
+          type: integer
+        minutesStudied:
+          type: integer
+
+    SubjectProgress:
+      type: object
+      required: [subjectId, subjectSlug, nameKey, lessonsCompleted, totalLessons, accuracyPercent, iconEmoji, color]
+      properties:
+        subjectId:
+          type: integer
+        subjectSlug:
+          type: string
+        nameKey:
+          type: string
+        lessonsCompleted:
+          type: integer
+        totalLessons:
+          type: integer
+        accuracyPercent:
+          type: integer
+        iconEmoji:
+          type: string
+        color:
+          type: string
+
+    # GAMES
+    Game:
+      type: object
+      required: [id, titleKey, descriptionKey, category, ageGroups, iconEmoji, color, difficulty]
+      properties:
+        id:
+          type: integer
+        titleKey:
+          type: string
+        descriptionKey:
+          type: string
+        category:
+          type: string
+        ageGroups:
+          type: array
+          items:
+            type: string
+        iconEmoji:
+          type: string
+        color:
+          type: string
+        difficulty:
+          type: integer
+
+    # REWARDS
+    Badge:
+      type: object
+      required: [id, nameKey, descriptionKey, iconEmoji, color]
+      properties:
+        id:
+          type: integer
+        nameKey:
+          type: string
+        descriptionKey:
+          type: string
+        iconEmoji:
+          type: string
+        color:
+          type: string
+        earnedAt:
+          type: ["string", "null"]
+          format: date-time
+
+    RewardsSummary:
+      type: object
+      required: [childId, totalStars, totalXp, level, badges, unlockedAvatarItems]
+      properties:
+        childId:
+          type: integer
+        totalStars:
+          type: integer
+        totalXp:
+          type: integer
+        level:
+          type: integer
+        badges:
+          type: array
+          items:
+            $ref: "#/components/schemas/Badge"
+        unlockedAvatarItems:
+          type: array
+          items:
+            type: string
+        nextRewardAt:
+          type: integer
+
+    # STORIES
+    Story:
+      type: object
+      required: [id, titleKey, descriptionKey, ageGroup, language, pageCount, iconEmoji]
+      properties:
+        id:
+          type: integer
+        titleKey:
+          type: string
+        descriptionKey:
+          type: string
+        ageGroup:
+          type: string
+        language:
+          type: string
+        pageCount:
+          type: integer
+        iconEmoji:
+          type: string
+        color:
+          type: string
+        availableOffline:
+          type: boolean
+
+    # DASHBOARD
+    ChildDashboard:
+      type: object
+      required: [child, progress, todayMissions, recommendations, recentBadges, streak]
+      properties:
+        child:
+          $ref: "#/components/schemas/Child"
+        progress:
+          $ref: "#/components/schemas/ChildProgress"
+        todayMissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyMission"
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Recommendation"
+        recentBadges:
+          type: array
+          items:
+            $ref: "#/components/schemas/Badge"
+        streak:
+          type: integer
+        currentLesson:
+          $ref: "#/components/schemas/Lesson"
+
+    ParentDashboard:
+      type: object
+      required: [parent, childrenSummaries, totalStudyTimeToday, weeklyHighlight]
+      properties:
+        parent:
+          $ref: "#/components/schemas/Parent"
+        childrenSummaries:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChildSummary"
+        totalStudyTimeToday:
+          type: integer
+        weeklyHighlight:
+          type: string
+
+    ChildSummary:
+      type: object
+      required: [child, lessonsToday, streak, lastActive]
+      properties:
+        child:
+          $ref: "#/components/schemas/Child"
+        lessonsToday:
+          type: integer
+        streak:
+          type: integer
+        lastActive:
+          type: ["string", "null"]
+          format: date-time
+        strongSubject:
+          type: ["string", "null"]
+
+    DailyMission:
+      type: object
+      required: [id, titleKey, descriptionKey, type, targetCount, currentCount, completed, xpReward]
+      properties:
+        id:
+          type: integer
+        titleKey:
+          type: string
+        descriptionKey:
+          type: string
+        type:
+          type: string
+          enum: [complete_lessons, earn_stars, practice_subject, play_game, read_story]
+        targetCount:
+          type: integer
+        currentCount:
+          type: integer
+        completed:
+          type: boolean
+        xpReward:
+          type: integer
+        iconEmoji:
+          type: string
+
+    Recommendation:
+      type: object
+      required: [lesson, reason]
+      properties:
+        lesson:
+          $ref: "#/components/schemas/Lesson"
+        reason:
+          type: string
+          enum: [weak_area, continue_learning, new_topic, daily_practice]
+        priorityScore:
+          type: integer
