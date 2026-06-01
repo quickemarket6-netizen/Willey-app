@@ -21,6 +21,7 @@ import LessonPlay from "@/pages/lesson/play";
 import GamesHub from "@/pages/games";
 import Rewards from "@/pages/rewards";
 import Stories from "@/pages/stories";
+import StoryReader from "@/pages/stories/reader";
 import Progress from "@/pages/progress";
 import Offline from "@/pages/offline";
 import NotFound from "@/pages/not-found";
@@ -61,6 +62,7 @@ function Router() {
       <Route path="/games"><ChildLayout><GamesHub /></ChildLayout></Route>
       <Route path="/rewards"><ChildLayout><Rewards /></ChildLayout></Route>
       <Route path="/stories"><ChildLayout><Stories /></ChildLayout></Route>
+      <Route path="/stories/:id" component={StoryReader} />
       <Route path="/progress"><ChildLayout><Progress /></ChildLayout></Route>
 
       <Route component={NotFound} />

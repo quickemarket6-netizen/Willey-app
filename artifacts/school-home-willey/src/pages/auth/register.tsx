@@ -34,12 +34,16 @@ export default function Register() {
     registerMutation.mutate({ data: values as any }, {
       onSuccess: (res) => {
         setAuth(res.token, res.parent.id);
-        toast({ title: 'Compte créé avec succès !' });
+        toast({ title: '🎉 Compte créé avec succès !' });
         setLocation('/profiles');
       },
-      onError: () => {
-        toast({ variant: 'destructive', title: 'Erreur', description: 'Impossible de créer le compte.' });
-      }
+      onError: (err: any) => {
+        const status = err?.status ?? err?.response?.status;
+        const description = status === 400
+          ? 'Un compte existe déjà avec cet e-mail.'
+          : 'Impossible de créer le compte. Vérifiez votre connexion.';
+        toast({ variant: 'destructive', title: 'Erreur d\'inscription', description });
+      },
     });
   };
 

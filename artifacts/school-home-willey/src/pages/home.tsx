@@ -49,7 +49,7 @@ export default function Home() {
               <Flame className="w-4 h-4 fill-current" /> {dashboard.streak} jours
             </div>
             <div className="flex items-center gap-1.5 text-yellow-600 font-bold bg-yellow-50 px-3 py-1 rounded-full text-sm">
-              <Star className="w-4 h-4 fill-current" /> Niv. {dashboard.progress.totalXp > 1000 ? 2 : 1}
+              <Star className="w-4 h-4 fill-current" /> Niv. {Math.floor(dashboard.progress.totalXp / 500) + 1}
             </div>
           </div>
         </div>
